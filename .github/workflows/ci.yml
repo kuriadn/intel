@@ -1,0 +1,17 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy env
+        run: cp .env.example .env
+      - name: Build and test (Docker + CI Postgres)
+        run: docker compose -f docker-compose.yml -f docker-compose.ci.yml --profile test run --rm test
+      - name: Lint (Docker)
+        run: docker compose run --rm web ruff check .
